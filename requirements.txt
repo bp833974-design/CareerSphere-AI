@@ -4,3 +4,5 @@ python-dotenv
 pypdf
 scikit-learn
 pyttsx3
+chromadb
+grpcio==1.76.0

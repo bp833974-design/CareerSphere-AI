@@ -1,4 +1,22 @@
+# Python environment
 venv/
+.venv/
+
+# Environment variables and API keys
 .env
+.env.*
+
+# Python cache
 __pycache__/
 *.pyc
+
+# ChromaDB database
+chroma_db/
+
+# Local VS Code settings
+.vscode/
+
+# Backup files
+modules/*backup.py
+modules/*before_fix.py
+modules/*before_dedup_fix.py
