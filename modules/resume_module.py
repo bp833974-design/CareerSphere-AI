@@ -64,14 +64,31 @@ def calculate_ats_score(text, job_description=""):
             "is", "as", "or", "be", "by"
         }
 
+
+        # Extract meaningful job-related keywords
+        stopwords.update({
+            "we", "good", "candidate", "should", "preferred",
+            "welcome", "looking", "freshers", "knowledge",
+            "basic", "experience", "skills", "skill",
+            "ability", "strong", "excellent", "required",
+            "requirements", "responsibilities", "role",
+            "job", "work", "working", "team", "including",
+            "must", "will", "would", "you", "your",
+            "our", "the", "and", "for", "with", "from",
+            "this", "that", "are", "is", "to", "of",
+            "in", "on", "an", "a", "as", "be"
+        })
+
         keywords = set(
-            re.findall(r'\b[a-zA-Z][a-zA-Z+#.]{1,}\b',
-                       job_description.lower())
+            re.findall(
+                r'\b[a-zA-Z][a-zA-Z+#.]{1,}\b',
+                job_description.lower()
+            )
         )
 
         keywords = keywords - stopwords
 
-        for keyword in keywords:
+        for keyword in sorted(keywords):
             if keyword in text_lower:
                 matched_keywords.append(keyword)
             else:
@@ -175,34 +192,115 @@ def resume_page():
 
                 st.write(", ".join(missing) if missing else "None found")
 
+
             # AI analysis
             prompt = f"""
-You are an expert resume reviewer and career coach.
+You are an expert ATS resume reviewer and career coach.
 
-Analyze the following resume.
+Analyze the resume carefully and generate a COMPLETE, detailed,
+well-structured report.
 
-Provide these sections:
+Provide ALL the following sections. Do not skip any section.
 
 1. Professional Profile Summary
+- Write a concise, professional summary based only on the resume.
+- Mention education, actual skills, projects and career interests.
+
 2. Technical Skills Found
+- Group skills into Programming, Data Science, AI/ML, Tools and Technologies.
+- Include only skills actually mentioned in the resume.
+
 3. Soft Skills Found
+- Identify soft skills supported by evidence in the resume.
+- Briefly explain the evidence for each skill.
+
 4. Resume Strengths
+- Give at least 4 specific strengths.
+
 5. Missing or Weak Resume Sections
+- Identify missing, incomplete or weak sections.
+- Explain why each section needs improvement.
+- Suggest practical improvements.
+
 6. ATS Improvement Suggestions
-7. Suggestions to improve project descriptions
+- Give at least 5 actionable suggestions.
+- Focus on formatting, headings, readability and relevant keywords.
+
+7. Suggestions to Improve Project Descriptions
+- Explain how to improve project descriptions.
+- Provide before-and-after examples when project details are available.
+- Never invent project outcomes, accuracy scores, percentages,
+  achievements or performance metrics.
+- If actual metrics are unavailable, suggest what the candidate
+  could measure instead.
+
 8. Suggested Entry-Level Job Roles
+- Suggest at least 5 realistic entry-level roles suitable for
+  the candidate's actual education, skills and projects.
+- For EACH role, provide:
+  a. Job role name
+  b. Why the candidate is suitable
+  c. Typical responsibilities
+  d. Important skills to learn next
+
+JOB DESCRIPTION ANALYSIS:
 
 If a job description is provided, also include:
 
 9. Job Description Compatibility
-10. Relevant Missing Skills
-11. Specific Resume Improvement Suggestions
+- Explain how closely the resume matches the job requirements.
+- Highlight relevant experience, projects and skills.
 
-IMPORTANT:
-- Do not invent experience or qualifications.
-- Do not claim that the candidate has skills not present.
-- Give practical and beginner-friendly suggestions.
-- Be supportive and specific.
+10. Relevant Missing Skills
+- List only important technical skills, tools, technologies
+  and role-specific competencies required by the job description
+  but not found in the resume.
+- Ignore generic words such as "good", "we", "should",
+  "candidate", "looking", "welcome" and "experience".
+- Do not classify ordinary English words as missing skills.
+
+11. Specific Resume Improvement Suggestions
+- Recommend specific changes to improve alignment with the
+  provided job description.
+- Never suggest falsely claiming skills or experience.
+
+IMPORTANT RULES:
+- Complete all sections from 1 to 11 when a job description is provided.
+- Never leave a section empty.
+- Use ONLY facts explicitly present in the uploaded resume.
+- Never invent or assume the candidate's name, college,
+  CGPA, education, contact details, experience or achievements.
+- Never invent project datasets, record counts, accuracy,
+  percentages, rankings or performance results.
+- Never create fictional before-and-after project examples.
+- If actual project details are insufficient, provide
+  a general improvement template instead.
+- Never recommend claiming a skill the candidate does not have.
+- Clearly label missing skills as skills to learn, not existing skills.
+- Suggestions involving training, deployment or certifications
+  must be labelled as future learning suggestions unless
+  supported by the resume.
+- If information is unavailable, write "Not specified in resume."
+- Keep all recommendations realistic for a student or fresher.
+- Use simple, professional and beginner-friendly language.
+
+STRICT FACTUAL ACCURACY:
+Every statement about the candidate must be traceable to the uploaded resume.
+
+Never convert an example into a claimed achievement.
+Never insert hypothetical numbers into the improved project descriptions.
+Never create sample names, phone numbers, email addresses,
+college names, URLs, dataset sizes or performance metrics.
+
+When rewriting project descriptions:
+- Preserve the original facts.
+- Improve wording without changing the actual work.
+- Use placeholders such as [dataset size] only when necessary.
+- Label hypothetical examples clearly as suggestions.
+
+Never assume that a model was trained, deployed or optimized
+unless the resume explicitly confirms it.
+
 
 RESUME:
 {text[:12000]}
@@ -210,6 +308,7 @@ RESUME:
 JOB DESCRIPTION:
 {job_description[:5000]}
 """
+
 
             with st.spinner("AI is analyzing your resume..."):
 
